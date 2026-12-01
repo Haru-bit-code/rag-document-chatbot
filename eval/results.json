@@ -1,0 +1,422 @@
+{
+  "questions": 45,
+  "chunks": 49,
+  "systems": {
+    "Vector only (original)": {
+      "hit@1": 0.3333333333333333,
+      "hit@4": 0.5777777777777777,
+      "mrr@10": 0.47518518518518515,
+      "median_ms": 3.6503750015981495
+    },
+    "BM25 only": {
+      "hit@1": 0.6444444444444445,
+      "hit@4": 0.8888888888888888,
+      "mrr@10": 0.7609259259259259,
+      "median_ms": 0.04691600042860955
+    },
+    "Hybrid (BM25 + vector)": {
+      "hit@1": 0.5111111111111111,
+      "hit@4": 0.7777777777777778,
+      "mrr@10": 0.6295326278659612,
+      "median_ms": 3.652957999292994
+    },
+    "Vector + reranker": {
+      "hit@1": 0.6666666666666666,
+      "hit@4": 0.8666666666666667,
+      "mrr@10": 0.7364814814814815,
+      "median_ms": 90.64966599908075
+    },
+    "Hybrid + reranker (new default)": {
+      "hit@1": 0.7333333333333333,
+      "hit@4": 0.9111111111111111,
+      "mrr@10": 0.7961375661375661,
+      "median_ms": 89.19270900150877
+    }
+  },
+  "baseline_vs_default": {
+    "hit@1": {
+      "fixed": [
+        "q02",
+        "q06",
+        "q07",
+        "q08",
+        "q11",
+        "q14",
+        "q15",
+        "q16",
+        "q22",
+        "q25",
+        "q26",
+        "q28",
+        "q29",
+        "q30",
+        "q33",
+        "q34",
+        "q35",
+        "q37",
+        "q38",
+        "q41"
+      ],
+      "broken": [
+        "q05",
+        "q36"
+      ],
+      "p_value": 0.00012111663818359375
+    },
+    "hit@4": {
+      "fixed": [
+        "q06",
+        "q07",
+        "q10",
+        "q11",
+        "q14",
+        "q19",
+        "q21",
+        "q22",
+        "q28",
+        "q29",
+        "q30",
+        "q33",
+        "q34",
+        "q35",
+        "q38"
+      ],
+      "broken": [],
+      "p_value": 6.103515625e-05
+    }
+  },
+  "hit@1_by_question_type": {
+    "concept": {
+      "Vector only (original)": 0.375,
+      "Hybrid + reranker (new default)": 0.75,
+      "n": 16
+    },
+    "exact": {
+      "Vector only (original)": 0.3125,
+      "Hybrid + reranker (new default)": 0.75,
+      "n": 16
+    },
+    "fact": {
+      "Vector only (original)": 0.3076923076923077,
+      "Hybrid + reranker (new default)": 0.6923076923076923,
+      "n": 13
+    }
+  },
+  "ranks": {
+    "q01": {
+      "Vector only (original)": 2,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 4,
+      "Hybrid + reranker (new default)": 4
+    },
+    "q02": {
+      "Vector only (original)": 2,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q03": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q04": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q05": {
+      "Vector only (original)": 1,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 2,
+      "Hybrid + reranker (new default)": 2
+    },
+    "q06": {
+      "Vector only (original)": 5,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 2,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q07": {
+      "Vector only (original)": 8,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 3,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q08": {
+      "Vector only (original)": 2,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q09": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q10": {
+      "Vector only (original)": null,
+      "BM25 only": 4,
+      "Hybrid (BM25 + vector)": 6,
+      "Vector + reranker": 3,
+      "Hybrid + reranker (new default)": 3
+    },
+    "q11": {
+      "Vector only (original)": 5,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q12": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q13": {
+      "Vector only (original)": 1,
+      "BM25 only": 3,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q14": {
+      "Vector only (original)": null,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": null,
+      "Vector + reranker": null,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q15": {
+      "Vector only (original)": 2,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q16": {
+      "Vector only (original)": 2,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q17": {
+      "Vector only (original)": 4,
+      "BM25 only": null,
+      "Hybrid (BM25 + vector)": null,
+      "Vector + reranker": 4,
+      "Hybrid + reranker (new default)": 4
+    },
+    "q18": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q19": {
+      "Vector only (original)": 8,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 3,
+      "Vector + reranker": 3,
+      "Hybrid + reranker (new default)": 3
+    },
+    "q20": {
+      "Vector only (original)": null,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 4,
+      "Vector + reranker": 8,
+      "Hybrid + reranker (new default)": 7
+    },
+    "q21": {
+      "Vector only (original)": 10,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 3,
+      "Vector + reranker": 3,
+      "Hybrid + reranker (new default)": 3
+    },
+    "q22": {
+      "Vector only (original)": 9,
+      "BM25 only": null,
+      "Hybrid (BM25 + vector)": 9,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q23": {
+      "Vector only (original)": null,
+      "BM25 only": 8,
+      "Hybrid (BM25 + vector)": null,
+      "Vector + reranker": null,
+      "Hybrid + reranker (new default)": 10
+    },
+    "q24": {
+      "Vector only (original)": 2,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 2,
+      "Vector + reranker": 3,
+      "Hybrid + reranker (new default)": 3
+    },
+    "q25": {
+      "Vector only (original)": 2,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 2,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q26": {
+      "Vector only (original)": 2,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q27": {
+      "Vector only (original)": null,
+      "BM25 only": 3,
+      "Hybrid (BM25 + vector)": 8,
+      "Vector + reranker": 10,
+      "Hybrid + reranker (new default)": null
+    },
+    "q28": {
+      "Vector only (original)": 9,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 4,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q29": {
+      "Vector only (original)": 5,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 2,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q30": {
+      "Vector only (original)": null,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 5,
+      "Vector + reranker": 3,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q31": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q32": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q33": {
+      "Vector only (original)": 9,
+      "BM25 only": 5,
+      "Hybrid (BM25 + vector)": 4,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q34": {
+      "Vector only (original)": null,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 7,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q35": {
+      "Vector only (original)": null,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": null,
+      "Vector + reranker": null,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q36": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 4,
+      "Hybrid + reranker (new default)": 4
+    },
+    "q37": {
+      "Vector only (original)": 2,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q38": {
+      "Vector only (original)": 10,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 3,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q39": {
+      "Vector only (original)": 1,
+      "BM25 only": 2,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q40": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q41": {
+      "Vector only (original)": 4,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 2,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q42": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q43": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q44": {
+      "Vector only (original)": 1,
+      "BM25 only": 1,
+      "Hybrid (BM25 + vector)": 1,
+      "Vector + reranker": 1,
+      "Hybrid + reranker (new default)": 1
+    },
+    "q45": {
+      "Vector only (original)": null,
+      "BM25 only": null,
+      "Hybrid (BM25 + vector)": null,
+      "Vector + reranker": null,
+      "Hybrid + reranker (new default)": null
+    }
+  }
+}

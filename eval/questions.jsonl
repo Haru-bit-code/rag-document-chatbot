@@ -1,0 +1,45 @@
+{"id": "q01", "type": "concept", "question": "Why do primordial magnetic fields lead to more small galaxies?", "evidence": ["enhance small-scale structure formation through the Lorentz"]}
+{"id": "q02", "type": "fact", "question": "Who first demonstrated that random magnetic fields can seed fluctuations on the scale of galaxies?", "evidence": ["Wasserman [30] first showed that stochastic"]}
+{"id": "q03", "type": "fact", "question": "What astrophysical process has been proposed to create the initial seed magnetic field?", "evidence": ["physical mechanisms such as the Biermann battery"]}
+{"id": "q04", "type": "concept", "question": "Which observations hint that the magnetic fields found in cosmic voids originated in the early universe?", "evidence": ["observations of blazars suggests that fields in intergalac"]}
+{"id": "q05", "type": "concept", "question": "Which unexpected discoveries made by the James Webb telescope are mentioned as linked to small-scale structure?", "evidence": ["overabundance of bright high-z galaxies"]}
+{"id": "q06", "type": "concept", "question": "What was the reionisation crisis?", "evidence": ["inferred a reionisation history in tension with both the CMB op"]}
+{"id": "q07", "type": "concept", "question": "How was the reionisation crisis eased?", "evidence": ["alleviated by relaxing the assumed local-universe relation between galaxy magnitude"]}
+{"id": "q08", "type": "concept", "question": "Which two spectral indices does the study focus on, and why?", "evidence": ["there are templates fitted to magnetohydro"]}
+{"id": "q09", "type": "fact", "question": "At what scale is the amplitude of the magnetic spectrum smoothed and parametrised?", "evidence": ["amplitude of the spectrum in terms of the smoothed magnetic field at 1 Mpc"]}
+{"id": "q10", "type": "exact", "question": "What values do kappa_J and p take for the blue spectrum?", "evidence": ["(0.593, 2.36, 0.244) for nB = 2"]}
+{"id": "q11", "type": "fact", "question": "Which dissipation process dominates the loss of magnetic energy at redshifts above 100?", "evidence": ["which dominates PMF energy dissipation"]}
+{"id": "q12", "type": "concept", "question": "Why does ambipolar diffusion have little effect on small structures at late times?", "evidence": ["subsequent evolution is gravity dominated"]}
+{"id": "q13", "type": "exact", "question": "What Planck 2015 value of the matter density parameter is adopted?", "evidence": ["Planck 2015 cosmological parameters"]}
+{"id": "q14", "type": "exact", "question": "Above what RMS field strength is the authors' method valid for the red spectrum?", "evidence": ["0.09 nG , nB = −2"]}
+{"id": "q15", "type": "fact", "question": "What formalism is used to calculate the halo mass function?", "evidence": ["excursion-set formalism"]}
+{"id": "q16", "type": "concept", "question": "Which effect of magnetic fields on star formation is ignored, making the bounds conservative?", "evidence": ["We neglect the former effect, which makes our constraints conserva"]}
+{"id": "q17", "type": "fact", "question": "How is the star formation rate parametrised?", "evidence": ["parametrize the SFR as a broken power-law"]}
+{"id": "q18", "type": "concept", "question": "How does the cutoff mass for star formation change with redshift?", "evidence": ["the cutoff follows the redshift depen"]}
+{"id": "q19", "type": "exact", "question": "How is UV magnitude defined in terms of luminosity?", "evidence": ["0.4(51.63"]}
+{"id": "q20", "type": "concept", "question": "In which part of the UV luminosity function do magnetic fields have the biggest effect?", "evidence": ["PMFs primarily enhances the high-MUV", "PMF-induced enhancement of low-luminosity galaxy counts"]}
+{"id": "q21", "type": "fact", "question": "Which telescopes supplied the galaxy data used in the luminosity function fit?", "evidence": ["data from the Hubble Space Telescope (HST)"]}
+{"id": "q22", "type": "concept", "question": "Does dropping the most distant observations change the result much?", "evidence": ["excluding the highest redshift observations does not significantly alter"]}
+{"id": "q23", "type": "concept", "question": "How can the model compensate for the extra faint galaxies produced by magnetic fields?", "evidence": ["can be com-pensated for by increasing", "cannot be fully compensated by adjustments to the star formation"]}
+{"id": "q24", "type": "exact", "question": "What upper limits on the field strength come from the luminosity function alone?", "evidence": ["0.87 nG", "bounds translate into"]}
+{"id": "q25", "type": "fact", "question": "How is the ionizing efficiency of galaxies measured observationally?", "evidence": ["probed directly by observing the Balmer"]}
+{"id": "q26", "type": "exact", "question": "What best-fit values are used for the coefficients a, b and d of the ionizing efficiency?", "evidence": ["a = 0.15", "28.17"]}
+{"id": "q27", "type": "exact", "question": "What prior range is assumed for the escape fraction of ionising photons?", "evidence": ["0.05 < fesc < 0.5"]}
+{"id": "q28", "type": "exact", "question": "What initial condition is set for the ionised hydrogen fraction?", "evidence": ["We set the initial condition xHII = 0"]}
+{"id": "q29", "type": "exact", "question": "What upper bound do the luminosity function data place on Mcut?", "evidence": ["Mcut < 3.5"]}
+{"id": "q30", "type": "fact", "question": "At what redshift does the dip in the double reionisation history appear?", "evidence": ["with a dip around z", "double reionisation at z"]}
+{"id": "q31", "type": "concept", "question": "Why does reionising earlier increase the optical depth?", "evidence": ["higher column density of free electrons available to scatter photons"]}
+{"id": "q32", "type": "exact", "question": "What does the symbol sigma_T stand for in the optical depth integral?", "evidence": ["is the Thompson scattering cross"]}
+{"id": "q33", "type": "exact", "question": "What is the stricter Planck measurement of tau?", "evidence": ["Planck posterior"]}
+{"id": "q34", "type": "exact", "question": "What alternative optical depth value comes from using only high multipole polarisation?", "evidence": ["prefers a slightly higher value"]}
+{"id": "q35", "type": "concept", "question": "Why can a larger minimum halo mass for star formation allow stronger magnetic fields?", "evidence": ["yield fewer ionising photons, thereby permitting higher pri"]}
+{"id": "q36", "type": "fact", "question": "Which fit parameter is left essentially unconstrained?", "evidence": ["remains essentially un-constrained"]}
+{"id": "q37", "type": "exact", "question": "What are the final 95 percent limits from the reionisation history using Planck priors?", "evidence": ["The bounds obtained using the Planck priors on", "0.27 nG and < 0.18 nG"]}
+{"id": "q38", "type": "concept", "question": "Why is the reionisation limit so much tighter than the galaxy count limit?", "evidence": ["incompatible with CMB constraints on optical depth"]}
+{"id": "q39", "type": "concept", "question": "How do these results compare with limits derived from the Lyman-alpha forest?", "evidence": ["obtained in the nearly scale-invariant limit in [85] is comparable"]}
+{"id": "q40", "type": "exact", "question": "What lower limit do blazar observations from H.E.S.S. and Fermi-LAT set?", "evidence": ["blazar observations from H.E.S.S./Fermi-LAT"]}
+{"id": "q41", "type": "fact", "question": "Which upcoming observatory is expected to improve blazar measurements?", "evidence": ["blazar observations with CTA are expected"]}
+{"id": "q42", "type": "fact", "question": "Who funded the Estonian researchers?", "evidence": ["Estonian Research Council grants"]}
+{"id": "q43", "type": "exact", "question": "Which STFC grant supported the UK authors?", "evidence": ["ST/T00679X/1"]}
+{"id": "q44", "type": "exact", "question": "What was the Marie Sklodowska-Curie grant agreement number?", "evidence": ["101065736"]}
+{"id": "q45", "type": "fact", "question": "Which universities and institutes are the authors affiliated with?", "evidence": ["Theoretical Particle Physics and Cosmology"]}

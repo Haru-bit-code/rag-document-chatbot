@@ -1,245 +1,158 @@
-import streamlit as st
-import tempfile
-import os
-from document_loader import load_uploaded_pdf, chunk_documents
-from vector_store import create_vector_store
-from rag_chain import build_rag_chain
+"""DocChat: Streamlit UI."""
 
-# ── Page config ───────────────────────────────────────────────────────────────
-st.set_page_config(
-    page_title="DocChat — RAG Chatbot",
-    page_icon="📄",
-    layout="wide"
+import os
+import re
+from pathlib import Path
+
+import streamlit as st
+
+from docchat import generation, retrieval
+from docchat.loader import load_pdf
+
+SAMPLE_PDF = Path(__file__).parent / "data" / "2604.24835v1.pdf"
+SAMPLE_NAME = "Sample paper: JWST Constraints on Primordial Magnetic Fields"
+MAX_MB = 10
+REPO_URL = "https://github.com/Haru-bit-code/rag-document-chatbot"
+LINKEDIN_URL = "https://www.linkedin.com/in/ansar-kamal-268045330/"
+
+st.set_page_config(page_title="DocChat: RAG Chatbot", page_icon="📄", layout="wide")
+
+
+@st.cache_resource(show_spinner="Loading the embedding and reranking models (first run only)...")
+def models():
+    return retrieval.load_embedder(), retrieval.load_reranker()
+
+
+def server_api_key() -> str:
+    """An optional key set by whoever hosts the app, so visitors don't need their own."""
+    try:
+        return st.secrets.get("GROQ_API_KEY", "") or os.getenv("GROQ_API_KEY", "")
+    except FileNotFoundError:  # no secrets.toml
+        return os.getenv("GROQ_API_KEY", "")
+
+
+def open_document(source: bytes | Path, name: str) -> None:
+    try:
+        with st.spinner("Reading and indexing the document..."):
+            embed, rerank = models()
+            index = retrieval.Retriever(load_pdf(source), embed, rerank)
+    except ValueError as error:
+        st.error(str(error))
+    except Exception as error:  # a broken or encrypted PDF should not crash the app
+        st.error(f"Could not process this PDF: {error}")
+    else:
+        st.session_state.update(index=index, doc_name=name, messages=[])
+
+
+def readable(text: str) -> str:
+    """Undo the PDF's hard line wrapping. For display only; the index keeps the raw text."""
+    return " ".join(re.sub(r"(?<=\w)-\n(?=\w)", "", text).split())
+
+
+def show_sources(sources: list[dict], cited: list[int], answered: bool) -> None:
+    label = "Retrieved passages"
+    if answered and cited:
+        label = "Sources: " + ", ".join(f"S{n} (p. {sources[n - 1]['page']})" for n in cited)
+    with st.expander(label, expanded=not answered):
+        for number, source in enumerate(sources, start=1):
+            mark = " · cited" if number in cited else ""
+            st.markdown(f"**S{number} · page {source['page']}**{mark}")
+            with st.container(height=130, border=True):
+                st.text(readable(source["text"]))
+
+
+with st.sidebar:
+    st.header("Document")
+    uploaded = st.file_uploader("Upload a PDF", type="pdf", help=f"Up to {MAX_MB} MB, with selectable text")
+    if st.button("Process document", type="primary", width="stretch", disabled=uploaded is None):
+        if uploaded.size > MAX_MB * 1024 * 1024:
+            st.error(f"That file is larger than {MAX_MB} MB.")
+        else:
+            open_document(uploaded.getvalue(), uploaded.name)
+    if st.button("Try the sample paper", width="stretch"):
+        open_document(SAMPLE_PDF, SAMPLE_NAME)
+
+    st.header("Answers")
+    hosted_key = server_api_key()
+    typed_key = st.text_input(
+        "Groq API key (optional)",
+        type="password",
+        placeholder="Using the host's key" if hosted_key else "gsk_...",
+        help="Free key at console.groq.com. Without one you still get passage search.",
+    )
+    api_key = typed_key or hosted_key
+    model = st.selectbox("Model", generation.MODEL_CHOICES)
+
+    st.header("Retrieval")
+    mode = st.radio(
+        "Search method",
+        retrieval.MODES,
+        index=retrieval.MODES.index("hybrid"),
+        format_func={"dense": "Vector only", "bm25": "BM25 only", "hybrid": "Hybrid (BM25 + vector)"}.get,
+    )
+    use_reranker = st.toggle("Cross-encoder reranker", value=True)
+
+st.title("📄 DocChat")
+st.caption(
+    "Ask questions about a PDF and check every answer against the page it came from. "
+    f"Built by [Ansar Kamal]({LINKEDIN_URL}) · [Code and evaluation]({REPO_URL})"
 )
 
-# ── Custom CSS ────────────────────────────────────────────────────────────────
-st.markdown("""
-<style>
-    .stApp { background-color: #0F1117; }
-    .stChatMessage { background: #1E2130; border-radius: 12px; }
-    section[data-testid="stSidebar"] {
-        background: #1A1D2E;
-        border-right: 1px solid #2D3250;
-    }
-    .title-text {
-        font-size: 32px;
-        font-weight: 700;
-        color: #7B8CDE;
-        margin: 0;
-    }
-    .subtitle-text {
-        font-size: 14px;
-        color: #555;
-        margin: 4px 0 20px;
-    }
-    .info-card {
-        background: #1E2130;
-        border: 1px solid #2D3250;
-        border-radius: 12px;
-        padding: 16px 20px;
-        margin-bottom: 12px;
-        font-size: 13px;
-        color: #AAA;
-        line-height: 1.6;
-    }
-    .step-badge {
-        display: inline-block;
-        background: #2D3250;
-        color: #7B8CDE;
-        font-size: 11px;
-        font-weight: 600;
-        padding: 2px 8px;
-        border-radius: 10px;
-        margin-bottom: 6px;
-    }
-    hr { border-color: #2D3250; }
-    .footer {
-        text-align: center;
-        color: #444;
-        font-size: 12px;
-        margin-top: 40px;
-        padding-top: 16px;
-        border-top: 1px solid #2D3250;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# ── Header ────────────────────────────────────────────────────────────────────
-st.markdown("""
-    <p class='title-text'>📄 DocChat</p>
-    <p class='subtitle-text'>
-        Upload any PDF and ask questions about it in plain English · 
-        Built by <a href='https://www.linkedin.com/in/ansar-kamal-268045330/'
-        target='_blank' style='color:#7B8CDE;text-decoration:none;'>Ansar Kamal</a>
-    </p>
-    <hr>
-""", unsafe_allow_html=True)
-
-# ── Sidebar ───────────────────────────────────────────────────────────────────
-with st.sidebar:
-    st.markdown("## ⚙️ Setup")
-    st.markdown("---")
-
-    # Step 1 — API Key
-    st.markdown('<span class="step-badge">STEP 1</span>', unsafe_allow_html=True)
-    st.markdown("**Get your free Groq API key**")
+if "index" not in st.session_state:
+    st.info("Upload a PDF in the sidebar and press **Process document**, or press **Try the sample paper**.")
     st.markdown(
-        "👉 [Get free key at console.groq.com](https://console.groq.com)",
-        unsafe_allow_html=True
+        "**Privacy:** the file is processed in memory by the machine running this app and is not saved by it. "
+        "On the hosted demo, that machine is a Streamlit Cloud server. If you use a Groq key, your question "
+        "and the retrieved passages are sent to Groq. Don't upload confidential files to a hosted demo."
     )
-    groq_api_key = st.text_input(
-        "Paste your Groq API key here",
-        type="password",
-        placeholder="gsk_..."
-    )
+    st.stop()
 
-    st.markdown("---")
+index = st.session_state.index
+st.markdown(f"**Active document:** {st.session_state.doc_name} · {len(index.chunks)} chunks")
+if not api_key:
+    st.warning("No Groq key: you'll see the best-matching passages, without a written answer.")
 
-    # Step 2 — Upload PDF
-    st.markdown('<span class="step-badge">STEP 2</span>', unsafe_allow_html=True)
-    st.markdown("**Upload your PDF**")
-    uploaded_file = st.file_uploader(
-        "Choose a PDF file",
-        type="pdf",
-        help="Max recommended size: 10MB"
-    )
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+        if message.get("sources"):
+            show_sources(message["sources"], message["cited"], message["answered"])
 
-    st.markdown("---")
+if question := st.chat_input("Ask a question about the document"):
+    st.session_state.messages.append({"role": "user", "content": question})
+    with st.chat_message("user"):
+        st.markdown(question)
 
-    # Step 3 — Process
-    st.markdown('<span class="step-badge">STEP 3</span>', unsafe_allow_html=True)
-    st.markdown("**Process the document**")
-    process_btn = st.button("🚀 Process Document", use_container_width=True)
+    with st.chat_message("assistant"):
+        with st.spinner("Searching the document..."):
+            hits = index.search(question, mode=mode, rerank=use_reranker)
+        sources = [{"page": h.chunk.page, "text": h.chunk.text} for h in hits]
+        cited, answered = [], False
 
-    st.markdown("---")
-    st.caption("Model: Llama 3.3 70B via Groq\nEmbeddings: MiniLM-L6 (local)\nVector DB: FAISS")
-
-# ── Main area ─────────────────────────────────────────────────────────────────
-
-# Show instructions if not set up yet
-if not groq_api_key or not uploaded_file:
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        st.markdown("""
-        <div class='info-card'>
-            <span class='step-badge'>STEP 1</span><br>
-            <strong style='color:#CCC;'>Get a free Groq API key</strong><br><br>
-            Go to <a href='https://console.groq.com' target='_blank'
-            style='color:#7B8CDE;'>console.groq.com</a>, sign up for free,
-            and copy your API key. Groq gives you fast LLaMA 3 access
-            at no cost.
-        </div>
-        """, unsafe_allow_html=True)
-
-    with col2:
-        st.markdown("""
-        <div class='info-card'>
-            <span class='step-badge'>STEP 2</span><br>
-            <strong style='color:#CCC;'>Upload any PDF</strong><br><br>
-            Research papers, business reports, textbooks, contracts —
-            anything. The app reads it, breaks it into chunks, and
-            builds a searchable knowledge base locally on your machine.
-        </div>
-        """, unsafe_allow_html=True)
-
-    with col3:
-        st.markdown("""
-        <div class='info-card'>
-            <span class='step-badge'>STEP 3</span><br>
-            <strong style='color:#CCC;'>Ask questions in plain English</strong><br><br>
-            Type any question about your document. The AI finds the
-            most relevant sections and generates a precise answer —
-            with source page references so you can verify everything.
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class='info-card' style='margin-top:8px;'>
-        <strong style='color:#CCC;'>🔒 Privacy first</strong> —
-        Your PDF is processed locally on this machine.
-        Only your question and the relevant text chunks are
-        sent to Groq's API. Your document is never uploaded anywhere.
-    </div>
-    """, unsafe_allow_html=True)
-
-# ── Process document ──────────────────────────────────────────────────────────
-if process_btn:
-    if not groq_api_key:
-        st.error("⚠️ Please enter your Groq API key in the sidebar first.")
-    elif not uploaded_file:
-        st.error("⚠️ Please upload a PDF file first.")
-    else:
-        with st.spinner("Reading and processing your document... this takes about 30 seconds on first run."):
+        if not hits:
+            content = "No passage matched that search. Try different words or another search method."
+            st.markdown(content)
+        elif not api_key:
+            content = "Here are the passages that best match your question."
+            st.markdown(content)
+        else:
+            box = st.empty()
             try:
-                # Save uploaded file to temp location
-                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-                    tmp.write(uploaded_file.read())
-                    tmp_path = tmp.name
+                draft = ""
+                for piece in generation.stream_answer(question, hits, api_key, model):
+                    draft += piece
+                    box.markdown(draft)
+                content, cited = generation.check_citations(draft, len(hits))
+                answered = bool(content)
+                content = content or "The model returned an empty answer. Please try again."
+            except Exception as error:
+                content = f"The Groq request failed: {error}"
+            box.markdown(content)
+            if answered and not cited and generation.NOT_FOUND not in content:
+                st.caption("⚠️ This answer has no citations, so check it against the passages below.")
+        if sources:
+            show_sources(sources, cited, answered)
 
-                # Load, chunk, embed
-                docs   = load_uploaded_pdf(tmp_path)
-                chunks = chunk_documents(docs)
-                vectorstore = create_vector_store(chunks)
-                chain, retriever = build_rag_chain(vectorstore, groq_api_key)
-
-                # Store in session
-                st.session_state.chain     = chain
-                st.session_state.retriever = retriever
-                st.session_state.messages  = []
-                st.session_state.doc_name  = uploaded_file.name
-                st.session_state.ready     = True
-
-                # Cleanup temp file
-                os.unlink(tmp_path)
-
-                st.success(f"✅ '{uploaded_file.name}' processed successfully! Ask your first question below.")
-
-            except Exception as e:
-                st.error(f"Error processing document: {str(e)}")
-
-# ── Chat interface ────────────────────────────────────────────────────────────
-if st.session_state.get("ready"):
-    st.markdown(f"**📄 Active document:** `{st.session_state.doc_name}`")
-    st.markdown("---")
-
-    # Show chat history
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-
-    # Chat input
-    if prompt := st.chat_input("Ask anything about your document..."):
-        # Show user message
-        st.session_state.messages.append({"role": "user", "content": prompt})
-        with st.chat_message("user"):
-            st.markdown(prompt)
-
-        # Generate answer
-        with st.chat_message("assistant"):
-            with st.spinner("Searching document..."):
-                answer  = st.session_state.chain.invoke(prompt)
-                sources = st.session_state.retriever.invoke(prompt)
-
-            st.markdown(answer)
-
-            # Show sources
-            with st.expander("📚 View source sections from document"):
-                for i, doc in enumerate(sources):
-                    page = doc.metadata.get('page', '?')
-                    st.markdown(f"**Source {i+1} — Page {page}**")
-                    st.markdown(f"> {doc.page_content[:300]}...")
-                    st.divider()
-
-        st.session_state.messages.append({"role": "assistant", "content": answer})
-
-# ── Footer ────────────────────────────────────────────────────────────────────
-st.markdown("""
-    <div class='footer'>
-        Built by <a href='https://www.linkedin.com/in/ansar-kamal-268045330/'
-        style='color:#7B8CDE;'>Ansar Kamal</a> ·
-        <a href='https://github.com/Haru-bit-code/rag-document-chatbot'
-        style='color:#7B8CDE;'>GitHub</a> ·
-        Powered by LangChain · Groq · FAISS
-    </div>
-""", unsafe_allow_html=True)
+    st.session_state.messages.append(
+        {"role": "assistant", "content": content, "sources": sources, "cited": cited, "answered": answered}
+    )

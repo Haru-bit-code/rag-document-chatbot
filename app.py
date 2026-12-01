@@ -1,13 +1,12 @@
 """DocChat: Streamlit UI."""
 
 import os
-import re
 from pathlib import Path
 
 import streamlit as st
 
 from docchat import generation, retrieval
-from docchat.loader import load_pdf
+from docchat.loader import load_pdf, readable
 
 SAMPLE_PDF = Path(__file__).parent / "data" / "2604.24835v1.pdf"
 SAMPLE_NAME = "Sample paper: JWST Constraints on Primordial Magnetic Fields"
@@ -42,11 +41,6 @@ def open_document(source: bytes | Path, name: str) -> None:
         st.error(f"Could not process this PDF: {error}")
     else:
         st.session_state.update(index=index, doc_name=name, messages=[])
-
-
-def readable(text: str) -> str:
-    """Undo the PDF's hard line wrapping. For display only; the index keeps the raw text."""
-    return " ".join(re.sub(r"(?<=\w)-\n(?=\w)", "", text).split())
 
 
 def show_sources(sources: list[dict], cited: list[int], answered: bool) -> None:

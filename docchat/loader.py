@@ -1,5 +1,6 @@
 """PDF loading and chunking."""
 
+import re
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -35,6 +36,15 @@ def chunk_pages(
         for piece in splitter.split_text(text):
             chunks.append(Chunk(id=len(chunks), page=number, text=piece))
     return chunks
+
+
+def readable(text: str) -> str:
+    """Undo the PDF's hard line wrapping, for display only.
+
+    A hyphen at the end of a line is always kept. It may be part of an identifier or a
+    compound word, and readers use this text to check answers.
+    """
+    return " ".join(re.sub(r"(?<=\w)-[ \t]*\n\s*(?=\w)", "-", text).split())
 
 
 def load_pdf(source: str | Path | bytes) -> list[Chunk]:

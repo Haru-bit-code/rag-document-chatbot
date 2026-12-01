@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from docchat.loader import Chunk, chunk_pages, load_pdf
+from docchat.loader import Chunk, chunk_pages, load_pdf, readable
 from docchat.retrieval import Retriever, reciprocal_rank_fusion, tokenize
 
 TEXTS = [
@@ -24,6 +24,13 @@ def fake_embed(texts):
 
 def test_tokenize_repairs_ligatures_hyphens_and_drops_stopwords():
     assert tokenize("The ﬁeld is incom-\npatible") == ["field", "incompatible"]
+
+
+def test_readable_unwraps_lines_without_losing_hyphens():
+    assert readable("grant TARISTU24-\nTK3 and\nsimulation-\ncalibrated") == (
+        "grant TARISTU24-TK3 and simulation-calibrated"
+    )
+    assert readable("a dash -\nthen text") == "a dash - then text"
 
 
 def test_rrf_rewards_agreement_between_rankings():
